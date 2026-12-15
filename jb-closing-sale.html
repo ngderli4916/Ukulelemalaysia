@@ -10,6 +10,8 @@ figure{background:#f7f4f0;border-radius:18px;overflow:hidden}figure img{aspect-r
 figure small{top:5px;left:5px;font-size:11px;background:transparent}
 figure button{right:6px;bottom:6px;width:30px;height:30px;font-size:18px}dialog img{background:#f6f3ef}nav button{background:#f6f4ef}
 @media(max-width:700px){.hero{display:block;text-align:center}.hero>div{padding:25px 0 0}.hero img{display:block;width:80%;margin:-6% auto -8%}.hero p{margin-bottom:15px}.hero button{position:relative;z-index:2}figure img{padding:13% 7%}figure button{bottom:3px;right:3px;width:26px;height:26px}figure small{top:0;left:0}}
+.pin{width:96px;border:2px solid #cd401a;border-radius:10px;padding:6px 10px;font-weight:700;font-size:18px;color:#cd401a;cursor:text}
+.editbar{position:sticky;top:0;z-index:5;background:#20231e;color:white;padding:12px 4%;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px}.editbar button{background:#e4fc75;color:#20231e}
 </style>
 <header><strong>Ukunili <i>Music</i></strong><button class=dark onclick="cart()">询价清单 <span id=count>0</span></button></header>
 <main><div class=hero><div><span class=tag>JOHOR BAHRU　·　新山自取</span><h1>关店急售</h1><p>二手家具和店铺设备，按件出售。<br>每次选一件，选其他商品会替换当前选择。</p><button onclick="cat='家具';q.value='';draw();nav.scrollIntoView()">查看家具　↓</button></div><img src="assets/images/jb-closing-sale/0.jpg" alt="木纹推拉门矮柜示意图"></div>
@@ -18,20 +20,26 @@ figure button{right:6px;bottom:6px;width:30px;height:30px;font-size:18px}dialog 
 <section id=grid></section><footer><button onclick="poster(this)">下载全部物品总览图 ↓</button><p>Ukunili Music · Johor Bahru<br>现场看货，自行搬运。电器请先试机，图片中的其他物品不随附。</p></footer></main>
 <button class="dark float" id=bar hidden onclick="cart()"></button><dialog id=box></dialog>
 <script src="assets/js/jb-closing-sale-items.js"></script><script>
-let cat='全部',bag=new Set(),ids=items.map((_,i)=>i),order=[52,78,79,69,71,67,68,70,76,77,72,73,75,74,9,6,65,57,59,1,58,51,0,60,61,55,62,63,56,4,53,3,54,5,64,7,66,2,8,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50]
+let cat='全部',bag=new Set(),ids=items.map((_,i)=>i),order=[52,78,79,69,71,67,68,70,76,77,80,81,82,83,72,73,75,74,9,6,65,57,59,1,58,51,0,60,61,55,62,63,56,4,53,3,54,5,64,7,66,2,8,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50]
 const price=i=>items[i][2]?'RM'+items[i][2]:'询价', code=i=>'#'+String(i+1).padStart(2,'0'),wa=msg=>'<a target="_blank" rel="noopener" href="https://wa.me/60183877972?text='+encodeURIComponent('你好，我想问新山关店急售的'+msg+'，还有货吗？请确认价格及自取时间。')+'">WhatsApp 询价 ↗</a>'
 function draw(){
 nav.innerHTML=['全部',...new Set(items.map(x=>x[1]))].map(x=>'<button class="'+(cat==x?'on':'')+'" onclick="cat=this.innerText;draw()">'+x+'</button>').join('')
 let list=order.filter(i=>(cat=='全部'||items[i][1]==cat)&&(code(i)+items[i].join('')).toLowerCase().includes(q.value.trim().toLowerCase()))
 if(sort.selectedIndex)list.sort((i,j)=>Number(!items[i][2])-Number(!items[j][2])||(items[i][2]-items[j][2])*(sort.selectedIndex==1?1:-1))
 num.textContent=list.length+' 项'
-grid.innerHTML=list.map(i=>`<article tabindex=0 onkeydown="if(event.key=='Enter'&&event.target==this)show(${i})" onclick="show(${i})"><figure><img loading=lazy src="assets/images/jb-closing-sale/${i}.jpg" alt="${items[i][0]}"><small>${code(i)}</small><button aria-label="选择${items[i][0]}" class="${bag.has(i)?'chosen':''}" onclick="event.stopPropagation();toggle(${i})">${bag.has(i)?'✓':'＋'}</button></figure><h3>${items[i][0]}</h3><b>${price(i)}</b> <small>/ ${items[i][3]}</small></article>`).join('')||'没有找到物品，请更换关键词或分类。'
+grid.innerHTML=list.map(i=>`<article tabindex=0 onkeydown="if(event.key=='Enter'&&event.target==this)show(${i})" onclick="show(${i})"><figure><img loading=lazy src="assets/images/jb-closing-sale/${i}.jpg" alt="${items[i][0]}"><small>${code(i)}</small><button aria-label="选择${items[i][0]}" class="${bag.has(i)?'chosen':''}" onclick="event.stopPropagation();toggle(${i})">${bag.has(i)?'✓':'＋'}</button></figure><h3>${items[i][0]}</h3>${EDIT?`<input class=pin type=number min=0 step=1 inputmode=numeric aria-label="${items[i][0]} 价格" value="${items[i][2]}" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()" oninput="items[${i}][2]=Math.max(0,+this.value||0);dirty=1">`:`<b>${price(i)}</b>`} <small>/ ${items[i][3]}</small></article>`).join('')||'没有找到物品，请更换关键词或分类。'
 count.textContent=bag.size;bar.hidden=!bag.size;bar.textContent='查看清单 · '+bag.size+' 项　↗'
 }
 function toggle(i){let active=bag.has(i);bag.clear();if(!active)bag.add(i);draw()}
 function pop(title,body){box.innerHTML='<div class=row><h2>'+title+'</h2><button aria-label="关闭" onclick="box.close()">×</button></div><br>'+body;if(!box.open)box.showModal();box.scrollTop=0}
 function show(i){let [a,b,c,d,n]=items[i];pop(code(i)+' '+a,`<img src="assets/images/jb-closing-sale/${i}.jpg"><h3>${price(i)} / ${d}</h3><p>${n||'尺寸及成色请私讯确认'}。图片为 AI 重绘示意，以实物为准。新山自取。${b=='电器'?'请现场试机。':''}</p>`+'<button onclick="toggle('+i+');box.close()">'+(bag.has(i)?'移出清单':'选择这件')+'</button>'+wa(code(i)+a))}
 function cart(){let l=[...bag];pop('询价清单',l.length?l.map(i=>`<div class=row><p>${code(i)} ${items[i][0]} · ${price(i)}</p><button onclick="toggle(${i});cart()">移除</button></div>`).join('')+wa(l.map(i=>code(i)+items[i][0]).join('、')):'点商品图上的 ＋ 选择一件物品。')}
-q.oninput=sort.onchange=draw;draw()
+const EDIT=new URLSearchParams(location.search).has('edit');let dirty=0
+q.oninput=sort.onchange=draw
+if(EDIT){document.body.insertAdjacentHTML('afterbegin','<div class=editbar><span>改价模式：填好价格后按 Save，客人刷新就看到新价格。填 0 = 显示“询价”。</span><span><span id=msg></span> <button onclick="savePrices(this)">Save 价格</button></span></div>');onbeforeunload=e=>{if(dirty)e.preventDefault()}}
+fetch('/api/jb-closing-sale-prices',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(p=>{for(const k in p)if(items[k])items[k][2]=p[k]}).catch(()=>{}).finally(draw)
+async function savePrices(btn){let pass=sessionStorage.jbPass||prompt('输入后台密码');if(!pass)return;btn.disabled=true;msg.textContent='保存中…'
+try{let r=await fetch('/api/jb-closing-sale-prices',{method:'POST',headers:{'content-type':'application/json','x-admin-pass':pass},body:JSON.stringify({prices:Object.fromEntries(items.map((x,i)=>[i,x[2]]))})}),d=await r.json().catch(()=>({}))
+if(r.ok){sessionStorage.jbPass=pass;dirty=0;msg.textContent='✓ 已保存 '+new Date().toLocaleTimeString()}else{if(r.status==401)delete sessionStorage.jbPass;msg.textContent='✗ '+(d.error||'保存失败')}}catch(e){msg.textContent='✗ 网络出错，请再按一次'}btn.disabled=false}
 async function poster(btn){btn.textContent='正在整理图片…';let c=document.createElement('canvas');c.width=1800;c.height=215+355*Math.ceil(items.length/5);let g=c.getContext('2d');g.fillStyle='#faf8ef';g.fillRect(0,0,1800,c.height);g.fillStyle='#20231e';g.font='bold 65px sans-serif';g.fillText('Ukunili Music   /   新山关店急售 · 按件出售',44,90);g.font='36px sans-serif';g.fillText('WhatsApp  018-387 7972   ·   新山自取   ·   冷气含内外机，拆装自费   ·   AI 重绘示意，成色以实物为准',44,160,1710);for(let [pos,i] of order.entries()){let m=new Image;m.src='assets/images/jb-closing-sale/'+i+'.jpg';await m.decode();let x=pos%5*350+36,y=Math.floor(pos/5)*355+215,r=225;g.fillStyle="#f5f2ee";g.fillRect(x,y,326,r);g.drawImage(m,x+51,y,r,r);g.fillStyle='#20231e';g.font='bold 29px sans-serif';g.fillText(code(i)+' '+items[i][0],x,y+265,325);g.fillStyle='#cf4218';g.fillText(price(i)+' / '+items[i][3],x,y+304)}let a=document.createElement('a');a.download='Ukunili-JB.jpg';a.href=c.toDataURL('image/jpeg',.91);a.click();btn.textContent='下载全部物品总览图 ↓'}
 </script></html>

@@ -1,0 +1,9 @@
+# Cloudflare Pages settings (once this file exists, Pages reads its bindings from here)
+name = "ukulelemalaysia"
+pages_build_output_dir = "."
+compatibility_date = "2026-04-26"
+
+# Prices for /jb-closing-sale, edited at /jb-closing-sale?edit
+[[kv_namespaces]]
+binding = "JB_PRICES"
+id = "2a8bb8d2b4134e598a45bb8886fe6207"
