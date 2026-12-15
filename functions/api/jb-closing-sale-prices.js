@@ -1,6 +1,6 @@
 // Saved prices for /jb-closing-sale.
 // GET  -> {"<item index>": price, ...}  (public, used by the page)
-// POST -> save prices; needs header x-admin-pass = JB_ADMIN_PASS (Pages secret)
+// POST -> save prices (open; checks x-admin-pass only if a JB_ADMIN_PASS secret exists)
 const KEY = 'prices';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -20,8 +20,8 @@ export async function onRequestGet({ env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.JB_ADMIN_PASS) return json({ error: '后台密码还没设置' }, 503);
-  if (!(await samePass(request.headers.get('x-admin-pass') || '', env.JB_ADMIN_PASS))) {
+  // No password for now (Adrian 2026-12-15, temporary). If JB_ADMIN_PASS is ever set, it is enforced.
+  if (env.JB_ADMIN_PASS && !(await samePass(request.headers.get('x-admin-pass') || '', env.JB_ADMIN_PASS))) {
     return json({ error: '密码不对' }, 401);
   }
   let body;
