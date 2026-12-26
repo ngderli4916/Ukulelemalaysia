@@ -34,7 +34,7 @@ figure{background:#f3f3f3}figure img{aspect-ratio:4/5;object-fit:cover;padding:0
 <nav id=nav></nav><small>商品图为 AI 重绘示意，外观、配件及成色以实物为准。标价及库存以店主确认为准。<br>冷气每套含室内机和室外机，价格包安装。</small>
 <section id=grid></section><footer><button onclick="poster(this)">下载全部物品总览图 ↓</button><p>Ukunili Music · Johor Bahru<br>现场看货，自行搬运。电器请先试机，图片中的其他物品不随附。</p></footer></main>
 <button class="dark float" id=bar hidden onclick="cart()"></button><dialog id=box></dialog>
-<script src="assets/js/jb-closing-sale-items.js?v=14"></script><script>
+<script src="assets/js/jb-closing-sale-items.js?v=15"></script><script>
 let cat='全部',bag=new Set(),ids=items.map((_,i)=>i),order=[94,95,52,78,79,69,71,67,91,92,93,68,70,76,77,80,81,82,83,72,87,73,75,74,9,6,65,57,59,1,58,51,0,60,61,55,62,63,56,4,53,3,54,5,64,7,66,89,2,90,8,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,88,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,84,85,86]
 const price=i=>items[i][2]==-3?'已售出':items[i][2]<0?'免费':items[i][2]?'RM'+items[i][2]:'可商量', code=i=>'#'+String(i+1).padStart(2,'0'),wa=msg=>'<a target="_blank" rel="noopener" href="https://wa.me/60183877972?text='+encodeURIComponent('你好，我想问新山关店急售的'+msg+'，还有货吗？请确认价格及自取时间。')+'">WhatsApp 询价 ↗</a>'
 function draw(){
@@ -50,7 +50,7 @@ function toggle(i){let active=bag.has(i);bag.clear();if(!active)bag.add(i);draw(
 function pop(title,body){box.innerHTML='<div class=row><h2>'+title+'</h2><button aria-label="关闭" onclick="box.close()">×</button></div><br>'+body;if(!box.open)box.showModal();box.scrollTop=0}
 function show(i){let [a,b,c,d,n]=items[i];let ph=[`${i}.jpg`,...Array.from({length:real[i]||0},(_,k)=>`real/${i}-${k+1}.jpg`)];pop(code(i)+' '+a,`<img id=big src="assets/images/jb-closing-sale/${i}.jpg?v=${IMGV}">${ph.length>1?'<p>更多图片（点小图看大图）：</p><div class=real>'+ph.map((f,k)=>`<img class="${k?'':'on'}" alt="${k?'图 '+(k+1):'海报'}" src="assets/images/jb-closing-sale/${f}?v=${IMGV}" onclick="big.src=this.src;this.parentNode.querySelectorAll('img').forEach(m=>m.classList.toggle('on',m==this))">`).join('')+'</div>':''}<h3>${price(i)} / ${d}</h3><p>${n||'尺寸及成色请私讯确认'}。图片为 AI 重绘示意，以实物为准。新山自取。${b=='电器'?'请现场试机。':''}</p>`+(c==-3?'<p><b class=sold>这件已经卖出了</b></p>':'<button onclick="toggle('+i+');box.close()">'+(bag.has(i)?'移出清单':'选择这件')+'</button>'+wa(code(i)+a)))}
 function cart(){let l=[...bag];pop('询价清单',l.length?l.map(i=>`<div class=row><p>${code(i)} ${items[i][0]} · ${price(i)}</p><button onclick="toggle(${i});cart()">移除</button></div>`).join('')+wa(l.map(i=>code(i)+items[i][0]).join('、')):'点商品图上的 ＋ 选择一件物品。')}
-const IMGV=17 // 换图片后加一，客人浏览器才会拿新图
+const IMGV=18 // 换图片后加一，客人浏览器才会拿新图
 const EDIT=new URLSearchParams(location.search).has('edit');let dirty=0,buyers={},newBuyers={}
 q.oninput=sort.onchange=draw
 if(EDIT){document.body.insertAdjacentHTML('afterbegin','<div class=editbar><span>改价模式：填好价格后按 Save，客人刷新就看到新价格。填 0 = 显示“可商量”；按「免费」= 直接送；按「售出」= 填买家电话，客人看到「已售出」（自动保存，电话只显示末 4 位）；按「删除」= 客人看不到（按「恢复」可拿回）。</span><span><span id=msg></span> <button onclick="savePrices(this)">Save 价格</button></span></div>');onbeforeunload=e=>{if(dirty)e.preventDefault()}}
